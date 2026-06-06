@@ -14,7 +14,7 @@ const upload = createUpload("payslips");
 
 router.get("/employees/:id/payslips", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const { year } = req.query as { year?: string };
     let rows = await db.select().from(payslipsTable).where(eq(payslipsTable.employeeId, id));
     if (year) rows = rows.filter((p) => p.year === parseInt(year));
@@ -27,7 +27,7 @@ router.get("/employees/:id/payslips", requireAuth, async (req: AuthRequest, res)
 
 router.post("/employees/:id/payslips", requireAuth, upload.single("file"), async (req: AuthRequest, res) => {
   try {
-    const employeeId = parseInt(req.params.id);
+    const employeeId = parseInt(req.params.id as string);
     if (!req.file) {
       res.status(400).json({ error: "File richiesto" });
       return;
@@ -54,7 +54,7 @@ router.post("/employees/:id/payslips", requireAuth, upload.single("file"), async
 
 router.delete("/payslips/:payslipId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.payslipId);
+    const id = parseInt(req.params.payslipId as string);
     const [row] = await db.delete(payslipsTable).where(eq(payslipsTable.id, id)).returning();
     if (!row) {
       res.status(404).json({ error: "Busta paga non trovata" });
@@ -70,7 +70,7 @@ router.delete("/payslips/:payslipId", requireAuth, async (req: AuthRequest, res)
 
 router.get("/payslips/:payslipId/download", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.payslipId);
+    const id = parseInt(req.params.payslipId as string);
     const [row] = await db.select().from(payslipsTable).where(eq(payslipsTable.id, id));
     if (!row) {
       res.status(404).json({ error: "Busta paga non trovata" });

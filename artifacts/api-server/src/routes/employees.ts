@@ -88,7 +88,7 @@ router.post("/employees", requireAuth, async (req: AuthRequest, res) => {
 
 router.get("/employees/:id", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const [emp] = await db.select().from(employeesTable).where(eq(employeesTable.id, id));
     if (!emp) {
       res.status(404).json({ error: "Dipendente non trovato" });
@@ -113,7 +113,7 @@ router.get("/employees/:id", requireAuth, async (req: AuthRequest, res) => {
 
 router.patch("/employees/:id", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const data = req.body;
     const update: Record<string, unknown> = {};
     const fields = ["employeeCode","firstName","lastName","phone","email","fiscalCode","iban","birthDate","hireDate","mansione","address","status","notes"];
@@ -138,7 +138,7 @@ router.patch("/employees/:id", requireAuth, async (req: AuthRequest, res) => {
 
 router.delete("/employees/:id", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const [emp] = await db.delete(employeesTable).where(eq(employeesTable.id, id)).returning();
     if (!emp) {
       res.status(404).json({ error: "Dipendente non trovato" });
@@ -154,7 +154,7 @@ router.delete("/employees/:id", requireAuth, async (req: AuthRequest, res) => {
 
 router.post("/employees/:id/photo", requireAuth, upload.single("file"), async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     if (!req.file) {
       res.status(400).json({ error: "File richiesto" });
       return;

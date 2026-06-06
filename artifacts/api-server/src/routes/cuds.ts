@@ -14,7 +14,7 @@ const upload = createUpload("cuds");
 
 router.get("/employees/:id/cuds", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const rows = await db.select().from(cudsTable).where(eq(cudsTable.employeeId, id));
     res.json(rows.map(toDto));
   } catch (err) {
@@ -25,7 +25,7 @@ router.get("/employees/:id/cuds", requireAuth, async (req: AuthRequest, res) => 
 
 router.post("/employees/:id/cuds", requireAuth, upload.single("file"), async (req: AuthRequest, res) => {
   try {
-    const employeeId = parseInt(req.params.id);
+    const employeeId = parseInt(req.params.id as string);
     if (!req.file) {
       res.status(400).json({ error: "File richiesto" });
       return;
@@ -46,7 +46,7 @@ router.post("/employees/:id/cuds", requireAuth, upload.single("file"), async (re
 
 router.delete("/cuds/:cudId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.cudId);
+    const id = parseInt(req.params.cudId as string);
     const [row] = await db.delete(cudsTable).where(eq(cudsTable.id, id)).returning();
     if (!row) {
       res.status(404).json({ error: "CUD non trovato" });
@@ -62,7 +62,7 @@ router.delete("/cuds/:cudId", requireAuth, async (req: AuthRequest, res) => {
 
 router.get("/cuds/:cudId/download", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.cudId);
+    const id = parseInt(req.params.cudId as string);
     const [row] = await db.select().from(cudsTable).where(eq(cudsTable.id, id));
     if (!row) {
       res.status(404).json({ error: "CUD non trovato" });

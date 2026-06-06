@@ -14,7 +14,7 @@ const upload = createUpload("employees");
 
 router.get("/employees/:id/documents", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id as string);
     const { category } = req.query as { category?: string };
     let docs = await db.select().from(employeeDocumentsTable).where(eq(employeeDocumentsTable.employeeId, id));
     if (category) docs = docs.filter((d) => d.category === category);
@@ -27,7 +27,7 @@ router.get("/employees/:id/documents", requireAuth, async (req: AuthRequest, res
 
 router.post("/employees/:id/documents", requireAuth, upload.single("file"), async (req: AuthRequest, res) => {
   try {
-    const employeeId = parseInt(req.params.id);
+    const employeeId = parseInt(req.params.id as string);
     if (!req.file) {
       res.status(400).json({ error: "File richiesto" });
       return;
@@ -58,7 +58,7 @@ router.post("/employees/:id/documents", requireAuth, upload.single("file"), asyn
 
 router.patch("/documents/:docId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const docId = parseInt(req.params.docId);
+    const docId = parseInt(req.params.docId as string);
     const { name, category, startDate, endDate, notes } = req.body;
     const [doc] = await db
       .update(employeeDocumentsTable)
@@ -85,7 +85,7 @@ router.patch("/documents/:docId", requireAuth, async (req: AuthRequest, res) => 
 
 router.delete("/documents/:docId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const docId = parseInt(req.params.docId);
+    const docId = parseInt(req.params.docId as string);
     const [doc] = await db.delete(employeeDocumentsTable).where(eq(employeeDocumentsTable.id, docId)).returning();
     if (!doc) {
       res.status(404).json({ error: "Documento non trovato" });
@@ -101,7 +101,7 @@ router.delete("/documents/:docId", requireAuth, async (req: AuthRequest, res) =>
 
 router.get("/documents/:docId/download", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const docId = parseInt(req.params.docId);
+    const docId = parseInt(req.params.docId as string);
     const [doc] = await db.select().from(employeeDocumentsTable).where(eq(employeeDocumentsTable.id, docId));
     if (!doc) {
       res.status(404).json({ error: "Documento non trovato" });

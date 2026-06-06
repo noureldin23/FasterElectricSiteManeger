@@ -6,7 +6,9 @@ const workspaceRoot = process.cwd().endsWith(path.join("artifacts", "api-server"
   ? path.resolve(process.cwd(), "../..")
   : process.cwd();
 
-export const uploadsBase = path.resolve(workspaceRoot, "artifacts/api-server/uploads");
+export const uploadsBase =
+  process.env.UPLOADS_DIR ??
+  path.resolve(workspaceRoot, "artifacts/api-server/uploads");
 
 export function ensureDir(dir: string) {
   if (!fs.existsSync(dir)) {

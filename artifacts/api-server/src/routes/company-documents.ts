@@ -57,7 +57,7 @@ router.post("/company-documents", requireAuth, upload.single("file"), async (req
 
 router.delete("/company-documents/:docId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.docId);
+    const id = parseInt(req.params.docId as string);
     const [row] = await db.delete(companyDocumentsTable).where(eq(companyDocumentsTable.id, id)).returning();
     if (!row) {
       res.status(404).json({ error: "Documento non trovato" });
@@ -73,7 +73,7 @@ router.delete("/company-documents/:docId", requireAuth, async (req: AuthRequest,
 
 router.get("/company-documents/:docId/download", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.docId);
+    const id = parseInt(req.params.docId as string);
     const [row] = await db.select().from(companyDocumentsTable).where(eq(companyDocumentsTable.id, id));
     if (!row) {
       res.status(404).json({ error: "Documento non trovato" });
